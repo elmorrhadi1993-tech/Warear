@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WarEra Dev</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,sans-serif;margin:0 auto;max-width:600px;padding:12px}
+.c{border:1px solid #8886;border-radius:10px;padding:10px;margin:8px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+button{padding:10px 16px;font-size:1rem}
+.g{color:#1a9e4b}.r{color:#d64545}
+a{color:inherit}
+</style>
+<h2>WarEra Dev: السوق والغنيمة</h2>
+<button onclick="load()">تحديث</button> <small id="s"></small>
+<h3>السوق</h3><div id="m"></div>
+<h3>المعارك والغنيمة</h3><div id="b"></div>
+<script>
+const API='https://apidev.warera.io/trpc/';
+async function get(name,input={}){
+  const r=await fetch(API+name+'?input='+encodeURIComponent(JSON.stringify(input)));
+  if(!r.ok) throw new Error(name+' '+r.status);
+  return (await r.json()).result.data;
+}
+function row(box,text,extra,cls,href){
+  const d=document.createElement('div');d.className='c';
+  const a=document.createElement(href?'a':'b');a.textContent=text;if(href)a.href=href;
+  const s=document.createElement('span');s.textContent=extra;s.className=cls||'';
+  d.append(a,s);box.append(d);
+}
+async function market(){
+  const p=await get('itemTrading.getPrices');
+  let h={};try{h=JSON.parse(localStorage.getItem('wh'))||{}}catch(e){}
+  m.textContent='';
+  for(const [item,price] of Object.entries(p)){
+    if(typeof price!=='number')continue;
+    const old=h[item]||[];
+    let tip='مازال كنجمع المعطيات',cls='';
+    if(old.length>=5){
+      const avg=old.reduce((x,y)=>x+y,0)/old.length, diff=(price/avg-1)*100;
+      if(diff<=-5){tip='رخيص: فرصة شراء';cls='g'}
+      else if(diff>=5){tip='غالي: فكر تبيع';cls='r'}
+      else tip='عادي: تسنى';
+      tip+=' ('+diff.toFixed(1)+'%)';
+    }
+    row(m,item+': '+price.toFixed(3),tip,cls);
+    h[item]=[...old,price].slice(-50);
+  }
+  try{localStorage.setItem('wh',JSON.stringify(h))}catch(e){}
+}
+function loot(o,path='',out=[]){
+  for(const [k,v] of Object.entries(o||{})){
+    const key=path?path+'.'+k:k;
+    if(v&&typeof v==='object')loot(v,key,out);
+    else if(typeof v==='number'&&v>0&&/bounty|loot|prize|reward|money|pool/i.test(key))out.push(key+': '+v);
+  }
+  return out;
+}
+async function battles(){
+  const countries=await get('country.getAllCountries');
+  const name=id=>(countries.find(c=>c._id===id)||{}).name||'?';
+  const {items}=await get('battle.getBattles',{isActive:true,limit:50});
+  b.textContent='';
+  for(const x of items){
+    row(b,name(x.attacker?.country)+' ⚔ '+name(x.defender?.country),
+      loot(x).join(' | ')||'ما بانتش غنيمة','',
+      'https://dev.warera.io/battle/'+x._id);
+  }
+}
+async function load(){
+  s.textContent='كيتحمل...';
+  const res=await Promise.allSettled([market(),battles()]);
+  const bad=res.filter(r=>r.status==='rejected').map(r=>r.reason.message);
+  s.textContent=bad.length?'خطأ: '+bad.join(' / '):new Date().toLocaleTimeString();
+}
+load();
+</script>
+</html>
