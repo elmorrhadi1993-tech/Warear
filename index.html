@@ -2,19 +2,31 @@
 <html lang="ar" dir="rtl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WarEra Dev</title>
+<title>غرفة عمليات WarEra Dev</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark}
-body{font-family:system-ui,sans-serif;margin:0 auto;max-width:600px;padding:12px}
-.c{border:1px solid #8886;border-radius:10px;padding:10px;margin:8px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-button{padding:10px 16px;font-size:1rem}
-.g{color:#1a9e4b}.r{color:#d64545}
-a{color:inherit}
+:root{color-scheme:light dark;--bg:#eef1f4;--card:#fff;--ink:#14202e;--mute:#5d6b7a;--line:#d5dce4;--gold:#9a6b00;--buy:#137a43;--sell:#b52f3c}
+@media(prefers-color-scheme:dark){:root{--bg:#101a26;--card:#182535;--ink:#e8eef5;--mute:#93a3b5;--line:#2a3b50;--gold:#f0b93b;--buy:#46d283;--sell:#ff7682}}
+*{box-sizing:border-box}
+body{font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0 auto;max-width:640px;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:3px solid var(--gold);padding-bottom:10px}
+h1{font-size:1.35rem;margin:0}
+small{color:var(--mute)}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px}
+nav{display:flex;gap:8px;margin:14px 0}
+nav button{flex:1;font-weight:600}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input{width:100%;margin-bottom:8px}
+.c{background:var(--card);border-bottom:1px solid var(--line);padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.c b,.c a{font-weight:600;color:inherit;unicode-bidi:plaintext}
+.c span{font-size:.85rem;color:var(--mute);text-align:end}
+.c .g{color:var(--buy);font-weight:800}.c .r{color:var(--sell);font-weight:800}
+[hidden]{display:none!important}
 </style>
-<h2>WarEra Dev: السوق والغنيمة</h2>
-<button onclick="load()">تحديث</button> <small id="s"></small>
-<h3>السوق</h3><div id="m"></div>
-<h3>المعارك والغنيمة</h3><div id="b"></div>
+<header><div><h1>غرفة عمليات WarEra Dev</h1><small id="s" role="status"></small></div><button onclick="load()">تحديث</button></header>
+<nav><button id="t1" aria-pressed="true" onclick="tab(1)">السوق</button><button id="t2" aria-pressed="false" onclick="tab(2)">المعارك والغنيمة</button></nav>
+<section id="p1"><input id="q" type="search" placeholder="قلب على سلعة" aria-label="قلب على سلعة" oninput="find()"><div id="m"></div></section>
+<section id="p2" hidden><div id="b"></div></section>
 <script>
 const API='https://apidev.warera.io/trpc/';
 async function get(name,input={}){
@@ -71,8 +83,12 @@ async function load(){
   s.textContent='كيتحمل...';
   const res=await Promise.allSettled([market(),battles()]);
   const bad=res.filter(r=>r.status==='rejected').map(r=>r.reason.message);
-  s.textContent=bad.length?'خطأ: '+bad.join(' / '):new Date().toLocaleTimeString();
+  find();
+  s.textContent=bad.length?'خطأ: '+bad.join(' / '):'آخر تحديث '+new Date().toLocaleTimeString();
 }
+
+function tab(n){for(const i of [1,2]){document.getElementById('p'+i).hidden=i!==n;document.getElementById('t'+i).setAttribute('aria-pressed',i===n)}}
+function find(){const v=q.value.toLowerCase();for(const d of m.children)d.hidden=!d.textContent.toLowerCase().includes(v)}
 load();
 </script>
 </html>
