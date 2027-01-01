@@ -1,0 +1,21 @@
+name: warera-alert
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+concurrency: warera-alert
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: seen.json
+          key: seen-${{ github.run_id }}
+          restore-keys: seen-
+      - run: python3 monitor.py
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          WARERA_API_KEY: ${{ secrets.WARERA_API_KEY }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' }}
