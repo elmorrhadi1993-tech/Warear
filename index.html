@@ -22,12 +22,46 @@ input{width:100%;margin-bottom:8px}
 .c span{font-size:.85rem;color:var(--mute);text-align:end}
 .c .g{color:var(--buy);font-weight:800}.c .r{color:var(--sell);font-weight:800}
 [hidden]{display:none!important}
+#k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+#k div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:.8rem}
+#k b{display:block;font-size:1.6rem}#k .g{color:var(--buy)}
+.c{border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.i{font-size:1.5rem}.c b,.c a{flex:1}
+.c svg{width:64px;height:28px;color:var(--gold)}
 </style>
 <header><div><h1>غرفة عمليات WarEra Dev</h1><small id="s" role="status"></small></div><button onclick="load()">تحديث</button></header>
+<svg viewBox="0 0 600 190" role="img" aria-label="ساحة المعركة" style="width:100%;border-radius:16px;display:block;margin-bottom:12px">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14233d"/><stop offset="1" stop-color="#b8662f"/></linearGradient></defs>
+<rect width="600" height="190" fill="url(#sky)"/><circle cx="430" cy="120" r="46" fill="#ffd166"/>
+<path d="M0 140L90 80L170 140L260 95L360 150L470 100L600 145V190H0Z" fill="#26344d"/>
+<path d="M0 165Q150 130 300 162T600 155V190H0Z" fill="#0d1522"/>
+<g stroke="#e8eef5" stroke-width="7" stroke-linecap="round"><path d="M70 45L140 115M140 45L70 115"/></g>
+<g stroke="#f0b93b" stroke-width="7" stroke-linecap="round"><path d="M62 97L88 123M148 97L122 123"/></g></svg>
+<div id="k"><div><b id="k1">-</b>سلعة</div><div><b id="k2" class="g">-</b>فرص شراء</div><div><b id="k3">-</b>معارك</div></div>
 <nav><button id="t1" aria-pressed="true" onclick="tab(1)">السوق</button><button id="t2" aria-pressed="false" onclick="tab(2)">المعارك والغنيمة</button></nav>
 <section id="p1"><input id="q" type="search" placeholder="قلب على سلعة" aria-label="قلب على سلعة" oninput="find()"><div id="m"></div></section>
 <section id="p2" hidden><div id="b"></div></section>
 <script>
+const ICONS={grain:'🌾',bread:'🍞',iron:'⛓️',steel:'🔩',oil:'🛢️',petroleum:'🛢️',lead:'🪨',limestone:'🧱',concrete:'🏗️',ammo:'🔫',fish:'🐟',steak:'🥩',livestock:'🐄',case:'📦',scraps:'♻️',pill:'💊',coca:'🌿'};
+function decorate(){
+  let h={};try{h=JSON.parse(localStorage.getItem('wh'))||{}}catch(e){}
+  for(const d of m.children){
+    if(d.querySelector('.i'))continue;
+    const item=d.firstChild.textContent.split(':')[0];
+    const i=document.createElement('span');i.className='i';
+    i.textContent=ICONS[Object.keys(ICONS).find(k=>item.toLowerCase().includes(k))]||'💰';
+    d.prepend(i);
+    const a=h[item]||[];
+    if(a.length<2)continue;
+    const lo=Math.min(...a),range=Math.max(...a)-lo||1;
+    const pts=a.map((v,n)=>(n*64/(a.length-1))+','+(26-(v-lo)/range*24)).join(' ');
+    d.lastChild.insertAdjacentHTML('beforebegin','<svg viewBox="0 0 64 28" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="currentColor" stroke-width="2"/></svg>');
+  }
+  k1.textContent=m.children.length;
+  k2.textContent=m.querySelectorAll('.g').length;
+  k3.textContent=b.children.length;
+}
+
 const API='https://apidev.warera.io/trpc/';
 async function get(name,input={}){
   const r=await fetch(API+name+'?input='+encodeURIComponent(JSON.stringify(input)));
@@ -83,7 +117,7 @@ async function load(){
   s.textContent='كيتحمل...';
   const res=await Promise.allSettled([market(),battles()]);
   const bad=res.filter(r=>r.status==='rejected').map(r=>r.reason.message);
-  find();
+  decorate();find();
   s.textContent=bad.length?'خطأ: '+bad.join(' / '):'آخر تحديث '+new Date().toLocaleTimeString();
 }
 
