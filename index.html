@@ -29,6 +29,24 @@ input{width:100%;margin-bottom:8px}
 .i{font-size:1.5rem}.c b,.c a{flex:1}
 .c svg{width:64px;height:28px;color:var(--gold)}
 </style>
+<style>
+:root{color-scheme:dark;--bg:#070b16;--card:#111a2d;--ink:#f4f1ff;--mute:#9aa6c4;--line:#25324f;--gold:#ffc14d;--buy:#3ef0a0;--sell:#ff5d7a}
+body{background:radial-gradient(120% 50% at 50% 0,#2a1b4a,var(--bg) 70%) fixed var(--bg)}
+header{border:0}
+h1{font-size:1.5rem;font-weight:800;background:linear-gradient(90deg,#ffe29a,#ff9f45,#ffe29a);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:200%}}
+body>svg{border:1px solid #ffc14d55;box-shadow:0 0 40px #ff7a3040}
+.e{animation:rise 4s ease-in infinite;fill:#ffc14d}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-110px);opacity:0}}
+#k div,.c{background:linear-gradient(145deg,#17233d,#0e1628);box-shadow:inset 0 1px #ffffff12}
+#k b{color:var(--gold)}
+nav button[aria-pressed=true],header button{background:linear-gradient(90deg,#ffd27a,#ff8a3d);color:#1a1000;border:0;font-weight:800;box-shadow:0 4px 20px #ff8a3d55}
+.c{border-inline-start:4px solid var(--line)}
+.c:has(.g){border-inline-start-color:var(--buy);box-shadow:0 0 18px #3ef0a030}
+.c:has(.r){border-inline-start-color:var(--sell);box-shadow:0 0 18px #ff5d7a30}
+.i{background:#ffffff0d;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;flex:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
 <header><div><h1>غرفة عمليات WarEra Dev</h1><small id="s" role="status"></small></div><button onclick="load()">تحديث</button></header>
 <svg viewBox="0 0 600 190" role="img" aria-label="ساحة المعركة" style="width:100%;border-radius:16px;display:block;margin-bottom:12px">
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14233d"/><stop offset="1" stop-color="#b8662f"/></linearGradient></defs>
@@ -36,7 +54,7 @@ input{width:100%;margin-bottom:8px}
 <path d="M0 140L90 80L170 140L260 95L360 150L470 100L600 145V190H0Z" fill="#26344d"/>
 <path d="M0 165Q150 130 300 162T600 155V190H0Z" fill="#0d1522"/>
 <g stroke="#e8eef5" stroke-width="7" stroke-linecap="round"><path d="M70 45L140 115M140 45L70 115"/></g>
-<g stroke="#f0b93b" stroke-width="7" stroke-linecap="round"><path d="M62 97L88 123M148 97L122 123"/></g></svg>
+<g stroke="#f0b93b" stroke-width="7" stroke-linecap="round"><path d="M62 97L88 123M148 97L122 123"/></g><circle class="e" cx="60" cy="170" r="2" style="animation-delay:0s"/><circle class="e" cx="150" cy="170" r="3" style="animation-delay:1.2s"/><circle class="e" cx="235" cy="170" r="2" style="animation-delay:2.4s"/><circle class="e" cx="320" cy="170" r="2.5" style="animation-delay:0.6s"/><circle class="e" cx="405" cy="170" r="2" style="animation-delay:3s"/><circle class="e" cx="480" cy="170" r="3" style="animation-delay:1.8s"/><circle class="e" cx="545" cy="170" r="2" style="animation-delay:3.5s"/></svg>
 <div id="k"><div><b id="k1">-</b>سلعة</div><div><b id="k2" class="g">-</b>فرص شراء</div><div><b id="k3">-</b>معارك</div></div>
 <nav><button id="t1" aria-pressed="true" onclick="tab(1)">السوق</button><button id="t2" aria-pressed="false" onclick="tab(2)">المعارك والغنيمة</button></nav>
 <section id="p1"><input id="q" type="search" placeholder="قلب على سلعة" aria-label="قلب على سلعة" oninput="find()"><div id="m"></div></section>
